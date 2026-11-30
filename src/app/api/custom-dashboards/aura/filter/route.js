@@ -4,8 +4,8 @@ import { normalizeFilter } from "@/lib/auraInputs";
 
 /**
  * GET /api/custom-dashboards/aura/filter?customerId=...
- * The account wide campaign filter every Aura dashboard uses. Readable by everyone with access to the customer,
- * saved by internal users through PUT /api/custom-dashboards/aura/inputs (key "filter").
+ * The account wide campaign filter every Aura dashboard uses. Readable/writable by everyone with access to the
+ * customer (including guests) via PUT /api/custom-dashboards/aura/inputs (key "filter").
  */
 export async function GET(req) {
     const customerId = new URL(req.url).searchParams.get("customerId");

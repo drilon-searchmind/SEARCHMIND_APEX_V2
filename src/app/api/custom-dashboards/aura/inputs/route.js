@@ -25,11 +25,11 @@ export async function GET(req) {
     });
 }
 
-/** PUT /api/custom-dashboards/aura/inputs  body: { customerId, key, data } replaces one input (internal users only). */
+/** PUT /api/custom-dashboards/aura/inputs  body: { customerId, key, data } replaces one input (internal users + guests with shared access). */
 export async function PUT(req) {
     try {
         const { customerId, key, data } = await req.json();
-        const access = await requireAuraAccess(customerId, { write: true });
+        const access = await requireAuraAccess(customerId);
         if (access.error) return NextResponse.json({ error: access.error.message }, { status: access.error.status });
         if (!AURA_INPUT_KEYS.includes(key)) return NextResponse.json({ error: `Unknown input "${key}"` }, { status: 400 });
         const clean = sanitizeAuraInput(key, data);

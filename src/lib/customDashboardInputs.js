@@ -10,15 +10,19 @@ export const AURA_CUSTOMER_NAME = "Aura - EMOB";
 
 /**
  * Session and customer check shared by the Aura input routes.
- * Returns { error: { message, status } } or { session, customer }. Writing is limited to internal users.
+ * Returns { error: { message, status } } or { session, customer }.
+ * Guests (external users) may read and write when the customer is in their sharedCustomers list —
+ * Data inputs (conversions, budgets, goals, campaign filter) are meant for Aura guest editors too.
  */
-export async function requireAuraAccess(customerId, { write = false } = {}) {
+export async function requireAuraAccess(customerId) {
     const session = await getServerSession(authOptions);
     if (!session?.user) return { error: { message: "Unauthorized", status: 401 } };
     if (!customerId) return { error: { message: "Missing customerId", status: 400 } };
     if (session.user.isExternal) {
         const shared = (session.user.sharedCustomers || []).map((id) => String(id));
-        if (write || !shared.includes(String(customerId))) return { error: { message: "Forbidden", status: 403 } };
+        if (!shared.includes(String(customerId))) {
+            return { error: { message: "Forbidden", status: 403 } };
+        }
     }
     await connectToDatabase();
     const customer = await Customer.findById(customerId).select("customerName CustomerSettings.customDashboardsEnabled").lean();
