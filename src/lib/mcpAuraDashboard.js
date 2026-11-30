@@ -6,7 +6,14 @@ import connectToDatabase from "@root/lib/mongodb";
 import { loadCustomerForMcp } from "@root/lib/mcpDataService";
 import { parseMcpDateRange } from "@root/lib/mcpApiHelpers";
 import { getInputs } from "@/lib/customDashboardInputs";
-import { conversionSeries, normalizeFilter, normalizeGoals, otherCostSeries } from "@/lib/auraInputs";
+import {
+    conversionSeries,
+    normalizeFilter,
+    normalizeGoals,
+    normalizeTimeline,
+    otherCostSeries,
+    timelineForYear,
+} from "@/lib/auraInputs";
 import {
     auraCostChannelForCustomerName,
     isAuraCustomerName,
@@ -69,6 +76,46 @@ async function assertAuraCustomer(customerId) {
         // Still allow when name matches; UI also requires the flag, but MCP should work if inputs exist.
     }
     return customer;
+}
+
+/**
+ * Marketing campaigns on the Aura Gantt (period + offer / deal / message).
+ * Optional year, or startDate+endDate to return only overlapping campaigns.
+ *
+ * @param {string} customerId
+ * @param {Record<string, string | undefined>} [query]
+ */
+export async function fetchMcpAuraTimeline(customerId, query = {}) {
+    await connectToDatabase();
+    const customer = await assertAuraCustomer(customerId);
+    const stored = await getInputs(customer.id, "aura");
+    const all = normalizeTimeline(stored.timeline);
+
+    const yearRaw = String(query.year || "").trim();
+    let campaigns = all;
+    let scope = { type: "all" };
+
+    if (/^\d{4}$/.test(yearRaw)) {
+        campaigns = timelineForYear(all, Number(yearRaw));
+        scope = { type: "year", year: Number(yearRaw) };
+    } else if (query.startDate || query.endDate) {
+        const range = parseMcpDateRange(query.startDate, query.endDate);
+        campaigns = all.filter(
+            (c) => c.startDate <= range.endDate && c.endDate >= range.startDate
+        );
+        scope = { type: "range", startDate: range.startDate, endDate: range.endDate };
+    }
+
+    return {
+        readOnly: true,
+        customerId: customer.id,
+        customerName: customer.customerName,
+        scope,
+        count: campaigns.length,
+        campaigns,
+        note:
+            "Aura Gantt marketing campaigns from Data inputs → Campaign plan (name, offer, startDate, endDate). Not the same as Campaign budgets (Other cost).",
+    };
 }
 
 /** Saved account-wide campaign filter (+ which preset it matches, if any). */
@@ -233,6 +280,10 @@ export async function fetchMcpAuraDashboard(customerId, query = {}) {
     const monthIndex = start.getUTCMonth();
     const monthGoal = goals[monthIndex] || { goal: 0, budget: 0 };
 
+    const timeline = normalizeTimeline(stored.timeline).filter(
+        (c) => c.startDate <= range.endDate && c.endDate >= range.startDate
+    );
+
     return {
         readOnly: true,
         customerId: customer.id,
@@ -254,6 +305,11 @@ export async function fetchMcpAuraDashboard(customerId, query = {}) {
             monthBudget: monthGoal.budget,
             monthIndex: monthIndex + 1,
         },
+        /** Gantt marketing campaigns overlapping the date range (name, offer, period). */
+        timeline: {
+            count: timeline.length,
+            campaigns: timeline,
+        },
         totals: {
             conversions: sheetConversions,
             ppc: google.spend,
@@ -262,6 +318,7 @@ export async function fetchMcpAuraDashboard(customerId, query = {}) {
             total: totalSpend,
             cac,
         },
-        note: "totals.ppc/ps use the saved Aura campaign filter when filter.applied is true (same as the UI dashboards). totals.conversions/other come from Data inputs.",
+        note:
+            "totals.ppc/ps use the saved Aura campaign filter when filter.applied is true (same as the UI dashboards). totals.conversions/other come from Data inputs. timeline.campaigns = Gantt period + offer (Campaign plan), not budget campaigns.",
     };
 }

@@ -176,3 +176,304 @@
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+
+/* Campaign Gantt (period + offer) under Conversions / on Overview day */
+.aura-gantt {
+  margin-top: var(--space-lg);
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+  background: var(--perf-raised);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.aura-gantt__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.aura-gantt__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.aura-gantt__hint {
+  margin: 0.25rem 0 0;
+  max-width: 36rem;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.aura-gantt__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.aura-gantt__year {
+  margin: 0;
+}
+
+.aura-gantt__period-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.aura-gantt__status {
+  margin: 0 0 var(--space-sm);
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.aura-gantt__status[data-ok="true"] {
+  color: var(--perf-ok);
+}
+
+.aura-gantt__status[data-ok="false"] {
+  color: var(--perf-bad);
+}
+
+.aura-gantt__board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.aura-gantt__axis,
+.aura-gantt__row {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr) 2rem;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.aura-gantt__label-col {
+  min-width: 0;
+}
+
+.aura-gantt__name {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.aura-gantt__name:hover {
+  text-decoration: underline;
+}
+
+.aura-gantt__offer {
+  display: block;
+  margin-top: 0.1rem;
+  overflow: hidden;
+  font-size: 0.7rem;
+  color: var(--color-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aura-gantt__track {
+  position: relative;
+  height: 2rem;
+  background: linear-gradient(to right, transparent 0, transparent calc(100% - 1px), var(--color-rule) calc(100% - 1px));
+  background-size: calc(100% / 12) 100%;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--color-rule);
+}
+
+.aura-gantt__track--axis {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  height: auto;
+  min-height: 1.25rem;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.aura-gantt--month .aura-gantt__track {
+  background-size: calc(100% / 31) 100%;
+}
+
+.aura-gantt--month .aura-gantt__track--axis {
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+}
+
+.aura-gantt__tick {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.aura-gantt__bar {
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  display: flex;
+  align-items: center;
+  padding: 0 0.5rem;
+  overflow: hidden;
+  color: #fff;
+  background: #131313;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: filter 120ms ease;
+}
+
+.aura-gantt__bar:hover {
+  filter: brightness(1.15);
+}
+
+.aura-gantt__bar:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.aura-gantt__bar-text {
+  overflow: hidden;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aura-gantt__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.aura-gantt__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--color-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-input);
+  cursor: pointer;
+}
+
+.aura-gantt__icon-btn:hover {
+  color: var(--color-ink);
+  background: var(--perf-canvas);
+}
+
+.aura-gantt__empty {
+  margin: var(--space-sm) 0 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.aura-gantt-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: var(--space-md);
+}
+
+.aura-gantt-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(19, 19, 19, 0.45);
+  border: 0;
+  cursor: pointer;
+}
+
+.aura-gantt-modal__panel {
+  position: relative;
+  z-index: 1;
+  width: min(28rem, 100%);
+  padding: var(--space-lg);
+  background: var(--perf-raised);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.aura-gantt-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.aura-gantt-modal__head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.aura-gantt-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.aura-gantt-modal__dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm);
+}
+
+.aura-gantt-modal__textarea {
+  resize: vertical;
+  min-height: 4.5rem;
+}
+
+.aura-gantt-modal__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+.aura-gantt-modal__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.aura-gantt-modal__danger {
+  color: var(--perf-bad);
+}
+
+@media (max-width: 720px) {
+  .aura-gantt__axis,
+  .aura-gantt__row {
+    grid-template-columns: 1fr;
+  }
+
+  .aura-gantt__icon-btn {
+    display: none;
+  }
+}

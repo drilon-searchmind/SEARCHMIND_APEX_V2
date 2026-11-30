@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import { getInputs, requireAuraAccess, setInput } from "@/lib/customDashboardInputs";
-import { AURA_INPUT_KEYS, normalizeFilter, normalizeGoalsByYear, sanitizeAuraInput } from "@/lib/auraInputs";
+import {
+    AURA_EXAMPLE_TIMELINE,
+    AURA_INPUT_KEYS,
+    normalizeFilter,
+    normalizeGoalsByYear,
+    normalizeTimeline,
+    sanitizeAuraInput,
+} from "@/lib/auraInputs";
 
 /** GET /api/custom-dashboards/aura/inputs?customerId=... returns the hand-entered Aura values. */
 export async function GET(req) {
@@ -17,9 +24,20 @@ export async function GET(req) {
             console.warn("[aura/inputs] goals year migrate skipped:", err?.message || err);
         }
     }
+    // Seed example Gantt campaigns (2026 + 2027) once when timeline has never been saved.
+    let timeline = normalizeTimeline(stored.timeline);
+    if (!Object.prototype.hasOwnProperty.call(stored, "timeline")) {
+        timeline = normalizeTimeline(AURA_EXAMPLE_TIMELINE);
+        try {
+            await setInput(customerId, "aura", "timeline", timeline, "seed-example-timeline");
+        } catch (err) {
+            console.warn("[aura/inputs] timeline seed skipped:", err?.message || err);
+        }
+    }
     return NextResponse.json({
         conversions: stored.conversions || [],
         campaigns: stored.campaigns || [],
+        timeline,
         goals,
         filter: normalizeFilter(stored.filter),
     });

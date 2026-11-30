@@ -11,8 +11,10 @@ import {
     AURA_GOALS_LEGACY_YEAR,
     conversionTotal,
     listGoalYears,
+    newAuraTimelineId,
     normalizeGoalsByYear,
     normalizeMonthGoals,
+    normalizeTimeline,
 } from "@/lib/auraInputs";
 import { MONTH_NAMES } from "./auraSheetLogic";
 import { fetchJson, isoDate } from "./auraApi";
@@ -21,6 +23,7 @@ import AuraFilterEditor from "./AuraFilterEditor";
 const TABS = [
     { key: "conversions", label: "Conversions" },
     { key: "campaigns", label: "Campaign budgets" },
+    { key: "timeline", label: "Campaign plan" },
     { key: "goals", label: "Goals" },
     { key: "filter", label: "Campaign filter" },
 ];
@@ -97,6 +100,107 @@ function ConversionsEditor({ rows, setRows }) {
                                 </tr>
                             );
                         })}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
+}
+
+function TimelineEditor({ rows, setRows }) {
+    const update = (i, patch) => setRows((prev) => prev.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
+    return (
+        <div>
+            <div className="cd-editor__toolbar">
+                <p className="cd-editor__hint">
+                    Marketing campaigns on the Performance Gantt and Overview day: period plus offer / deal / message. Separate from
+                    campaign budgets (Other cost).
+                </p>
+                <button
+                    type="button"
+                    className="apex-perf-btn"
+                    onClick={() =>
+                        setRows((prev) => [
+                            ...prev,
+                            {
+                                id: newAuraTimelineId(),
+                                name: "",
+                                offer: "",
+                                startDate: isoDate(new Date()),
+                                endDate: isoDate(new Date()),
+                            },
+                        ])
+                    }
+                >
+                    Add campaign
+                </button>
+            </div>
+            <div className="cd-table-wrap">
+                <table className="cd-table">
+                    <thead>
+                        <tr>
+                            <th>Campaign</th>
+                            <th>Offer / deal / message</th>
+                            <th>Start</th>
+                            <th>End</th>
+                            <th aria-label="Remove" />
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {rows.length === 0 ? (
+                            <tr>
+                                <td colSpan={5} className="cd-table__empty">
+                                    No planned campaigns yet.
+                                </td>
+                            </tr>
+                        ) : null}
+                        {rows.map((c, i) => (
+                            <tr key={c.id || i}>
+                                <td>
+                                    <input
+                                        className="cd-input cd-input--wide"
+                                        aria-label="Campaign name"
+                                        value={c.name}
+                                        onChange={(e) => update(i, { name: e.target.value })}
+                                    />
+                                </td>
+                                <td>
+                                    <input
+                                        className="cd-input cd-input--wide"
+                                        aria-label="Offer"
+                                        value={c.offer || ""}
+                                        onChange={(e) => update(i, { offer: e.target.value })}
+                                    />
+                                </td>
+                                <td>
+                                    <input
+                                        type="date"
+                                        className="cd-input"
+                                        aria-label="Start date"
+                                        value={c.startDate}
+                                        onChange={(e) => update(i, { startDate: e.target.value })}
+                                    />
+                                </td>
+                                <td>
+                                    <input
+                                        type="date"
+                                        className="cd-input"
+                                        aria-label="End date"
+                                        value={c.endDate}
+                                        onChange={(e) => update(i, { endDate: e.target.value })}
+                                    />
+                                </td>
+                                <td>
+                                    <button
+                                        type="button"
+                                        className="apex-profile-btn-text"
+                                        onClick={() => setRows((prev) => prev.filter((_, idx) => idx !== i))}
+                                    >
+                                        Remove
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
                     </tbody>
                 </table>
             </div>
@@ -337,8 +441,12 @@ export default function AuraInputs() {
         fetchJson(`/api/custom-dashboards/aura/inputs?customerId=${customerId}`)
             .then((data) => {
                 if (cancelled) return;
-                setSaved(data);
-                setDraft(data);
+                const next = {
+                    ...data,
+                    timeline: normalizeTimeline(data.timeline),
+                };
+                setSaved(next);
+                setDraft(next);
             })
             .catch((e) => !cancelled && setLoadError(e.message));
         return () => {
@@ -429,6 +537,7 @@ export default function AuraInputs() {
 
                     {tab === "conversions" ? <ConversionsEditor rows={draft.conversions} setRows={setRows("conversions")} /> : null}
                     {tab === "campaigns" ? <CampaignsEditor rows={draft.campaigns} setRows={setRows("campaigns")} /> : null}
+                    {tab === "timeline" ? <TimelineEditor rows={draft.timeline || []} setRows={setRows("timeline")} /> : null}
                     {tab === "goals" ? (
                         <GoalsEditor goalsByYear={draft.goals} setGoalsByYear={setRows("goals")} />
                     ) : null}

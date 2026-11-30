@@ -107,6 +107,7 @@ Requires `customerId`, `startDate`, `endDate` unless noted.
 | Daily / monthly performance | `get_merged_sources` |
 | Daily overview with market filters | `get_merged_sources_filtered` |
 | **Omsætning pr. kanal** (Google/Meta/Email attributed) | `get_channel_revenue` or `call_apex_api` → `/api/channel-revenue`; fallback `get_weekly_audit` (`ppc`/`ps`/`em`) or sum `conversionValue` on `get_merged_sources` |
+| Aura Gantt campaigns (period + offer) | `call_apex_api` → `/api/custom-dashboards/aura/timeline` (optional `year` or date range); also on `/api/custom-dashboards/aura/dashboard` as `timeline.campaigns` |
 | Meta deep dive | `get_meta_ad_performance` or `get_facebook_ads` |
 | Google deep dive | `get_google_ppc_dashboard` or `get_google_ads` |
 | Email performance (sent campaigns) | `get_klaviyo_dashboard` or `get_klaviyo_metrics` |
@@ -167,7 +168,8 @@ Default allowlisted — no admin route approval required.
 | `/api/google-ads` | `startDate`, `endDate`; optional `campaignInclude`, `campaignExclude` (Aura-style name filter) |
 | `/api/facebook-ads` | `startDate`, `endDate`; optional `campaignInclude`, `campaignExclude`, `metricsOnly` |
 | `/api/custom-dashboards/aura/filter` | (Aura customers only) saved campaign filter + matched preset (`emob` / `el` / `fiber`) |
-| `/api/custom-dashboards/aura/dashboard` | `startDate`, `endDate`; optional `useFilter` — filtered Google/Meta + Data inputs totals (same filter as UI tabs) |
+| `/api/custom-dashboards/aura/dashboard` | `startDate`, `endDate`; optional `useFilter` — filtered Google/Meta + Data inputs totals + overlapping Gantt `timeline.campaigns` |
+| `/api/custom-dashboards/aura/timeline` | (Aura) Gantt marketing campaigns (`name`, `offer`, `startDate`, `endDate`). Optional `year=YYYY` or `startDate`+`endDate` |
 | `/api/klaviyo` | `startDate`, `endDate` |
 | `/api/shopify-products` | `startDate`, `endDate` |
 | `/api/shopify-orders` | `startDate`, `endDate` |

@@ -15,6 +15,7 @@ import { buildAuraSources, fetchJson } from "./auraApi";
 import { mapReportToRows } from "@/lib/ga4ReportUtils";
 import { cac, googleAdsBlock, metaBlock, totalCost } from "./auraSheetLogic";
 import AuraTrendChart from "./AuraTrendChart";
+import AuraCampaignGantt from "./AuraCampaignGantt";
 import AuraSpendAllocationChart from "./AuraSpendAllocationChart";
 import AuraSessionsChart from "./AuraSessionsChart";
 import AuraGoogleAdsTab from "./AuraGoogleAdsTab";
@@ -235,6 +236,9 @@ export default function AuraPerformanceDashboard() {
                             />
                         </section>
                         <AuraTrendChart sheets={yearData.sheets} spend={yearData.spend} />
+                        {customerId ? (
+                            <AuraCampaignGantt customerId={customerId} mode="year" />
+                        ) : null}
                         <AuraSpendAllocationChart sheets={yearData.sheets} spend={yearData.spend} />
                         <AuraSessionsChart channels={data.channels} ga4Configured={data.ga4Configured} />
                         </>

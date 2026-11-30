@@ -13,6 +13,7 @@ import { useAuraMonthData } from "./useAuraMonthData";
 import { MONTH_NAMES } from "./auraSheetLogic";
 import { compareTotals, dailyTotals, monthDailyRows, monthDates } from "./auraDailyLogic";
 import AuraMonthPicker from "./AuraMonthPicker";
+import AuraCampaignGantt from "./AuraCampaignGantt";
 import { nf0, nf2 } from "./HeroKpi";
 
 const COLUMNS = [
@@ -208,6 +209,15 @@ export default function AuraOverviewDay() {
 
                     <h2 className="aura-table-title">{MONTH_NAMES[period.month]} {period.year}</h2>
                     <DailyTable rows={view.rows} caption={`Daily overview ${period.year}`} />
+
+                    {customerId ? (
+                        <AuraCampaignGantt
+                            customerId={customerId}
+                            mode="month"
+                            year={period.year}
+                            month={period.month}
+                        />
+                    ) : null}
 
                     <h2 className="aura-table-title">{period.year - 1}</h2>
                     <DailyTable rows={view.lastRows} caption={`Daily overview ${period.year - 1}`} />
