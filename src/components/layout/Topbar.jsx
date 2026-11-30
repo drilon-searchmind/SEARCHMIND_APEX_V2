@@ -21,7 +21,7 @@ import { LuRadar } from "react-icons/lu";
 import { RiToolsFill } from "react-icons/ri";
 import { getDemoCustomerIds } from "@/lib/demoCustomerId";
 import { normalizeInternalNotificationHref } from "@/lib/notificationLink";
-import { canAccessApexRadar } from "@/lib/apexRadarAccess";
+import { canShowApexRadarInMenu } from "@/lib/apexRadarAccess";
 import { addRecentCustomerId } from "@/lib/recentCustomers";
 import { getCustomerDefaultDashboardHref } from "@/lib/customerDashboardHref";
 
@@ -683,7 +683,7 @@ const Topbar = ({ showLinks = true, showLogo = false, showPropertySection = true
                                                 </Link>
                                             </li>
                                         )}
-                                        {canAccessApexRadar(user) && (
+                                        {canShowApexRadarInMenu(user) && (
                                             <li>
                                                 <Link href="/apex-radar" onClick={() => setMenuOpen(false)} className="apex-dash-topbar__menu-radar-link">
                                                     <span className="apex-dash__icon-box apex-dash__icon-box--menu"><LuRadar aria-hidden /></span>
@@ -867,7 +867,7 @@ const Topbar = ({ showLinks = true, showLogo = false, showPropertySection = true
                                     <FiSettings aria-hidden /> <span>Admin</span>
                                 </Link>
                             )}
-                            {canAccessApexRadar(user) && (
+                            {canShowApexRadarInMenu(user) && (
                                 <Link href="/apex-radar" onClick={() => setMobileMenuOpen(false)} className="apex-dash-topbar__mobile-link">
                                     <LuRadar aria-hidden /> <span>Apex Radar</span>
                                     <span className="apex-dash-nav__badge">BETA</span>

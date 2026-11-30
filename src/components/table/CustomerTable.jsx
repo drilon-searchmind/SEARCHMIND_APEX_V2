@@ -23,7 +23,7 @@ import {
 import { LuRadar } from "react-icons/lu";
 import { RiToolsFill } from "react-icons/ri";
 import { SiShopify, SiWordpress, SiMagento } from "react-icons/si";
-import { canAccessApexRadar } from "@/lib/apexRadarAccess";
+import { canShowApexRadarInMenu } from "@/lib/apexRadarAccess";
 import { useUser } from "@/contexts/UserContext";
 import { signOut } from "next-auth/react";
 import { useCustomers } from "@/hooks/useCustomers";
@@ -209,7 +209,7 @@ function HomeShortcutsPanel({ user, favoriteCustomers, onLogout }) {
                                 <RailLink href="/our-tools" icon={RiToolsFill}>
                                     Our tools
                                 </RailLink>
-                                {canAccessApexRadar(user) && (
+                                {canShowApexRadarInMenu(user) && (
                                     <RailLink href="/apex-radar" icon={LuRadar} badge="WIP">
                                         Apex Radar
                                     </RailLink>
